@@ -81,13 +81,32 @@
   <div class="add-ex">
     <select id="newExerciseSelect">
       <option value="">Add exercise…</option>
-      <option>Dumbbell Goblet Squat</option>
-      <option>Dumbbell Romanian Deadlift</option>
-      <option>Dumbbell Shoulder Press</option>
-      <option>Dumbbell Lateral Raise</option>
-      <option>Dumbbell Bench Press</option>
-      <option>Pull-ups</option>
-      <option>Dumbbell Curl</option>
+      <optgroup label="Lower Body">
+        <option>Dumbbell Goblet Squat</option>
+        <option>Dumbbell Romanian Deadlift</option>
+        <option>Dumbbell Lunge</option>
+        <option>Hip Thrust</option>
+        <option>Dumbbell Calf Raise</option>
+        <option>Bulgarian Split Squat</option>
+      </optgroup>
+      <optgroup label="Upper Push">
+        <option>Dumbbell Bench Press</option>
+        <option>Dumbbell Shoulder Press</option>
+        <option>Dumbbell Lateral Raise</option>
+        <option>Dumbbell Chest Fly</option>
+        <option>Overhead Tricep Extension</option>
+      </optgroup>
+      <optgroup label="Upper Pull">
+        <option>Pull-ups</option>
+        <option>Dumbbell Bent-Over Row</option>
+        <option>Dumbbell Curl</option>
+        <option>Hammer Curl</option>
+        <option>Band Face Pull</option>
+      </optgroup>
+      <optgroup label="Core / Other">
+        <option>Plank</option>
+        <option>Jump Rope</option>
+      </optgroup>
     </select>
     <button id="addExerciseBtn" class="secondary" style="margin-top:6px; width:100%">Add</button>
   </div>
@@ -102,7 +121,7 @@
   <div class="live-main">
     <h1 id="exerciseName">Exercise</h1>
     <div id="setInfo" class="muted">Set 1 of 3</div>
-    <div class="illustration-area" id="liveIllustration"><span class="muted">Form</span></div>
+    <div class="illustration-area" id="liveIllustration"><span class="muted">Form illustrations available</span></div>
     <div class="set-row">
       <div>
         <label class="muted" style="font-size:0.75rem">Weight</label>
