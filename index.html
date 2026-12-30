@@ -63,8 +63,8 @@
   .bottom-label { font-size: 0.8rem; color: var(--muted); margin-bottom: 2px; }
   .bottom-timer { font-size: 2.6rem; font-weight: 700; line-height: 1; color: var(--set-color); }
   .bottom-panel.resting .bottom-timer { color: var(--rest-color); }
-  .bottom-panel.resting #phaseBtn { background: var(--rest-color); }
-  #phaseBtn { flex-shrink: 0; min-width: 130px; padding: 16px 20px; font-size: 1.1rem; background: var(--set-color); }
+  #phaseBtn { flex-shrink: 0; min-width: 140px; padding: 16px 18px; font-size: 1.05rem; background: var(--rest-color); }
+  .bottom-panel.resting #phaseBtn { background: var(--set-color); }
   #summary { justify-content: center; }
   pre { background: #111; padding: 12px; border-radius: 8px; overflow: auto; font-size: 0.75rem; max-height: 180px; }
   .picker-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.55); z-index: 1000; }
@@ -131,9 +131,6 @@
         <label class="muted" style="font-size:0.75rem">Reps</label>
         <input id="actualReps" type="text" inputmode="numeric" readonly>
       </div>
-    </div>
-    <div class="btn-row">
-      <button id="completeSetBtn" class="success">Complete Set</button>
     </div>
     <div class="btn-row">
       <button id="skipBtn" class="secondary">Skip</button>
@@ -264,7 +261,7 @@ function startPhase(mode) {
   const panel = $('bottomPanel');
   panel.classList.toggle('resting', mode === 'rest');
   $('bottomLabel').textContent = mode === 'set' ? 'Set time' : 'Rest';
-  $('phaseBtn').textContent = mode === 'set' ? 'Rest' : 'Start Set';
+  $('phaseBtn').textContent = mode === 'set' ? 'Start Rest' : 'Start Set';
   state.phaseInterval = setInterval(() => {
     const elapsed = Math.floor((Date.now() - state.phaseStart) / 1000);
     $('bottomTimer').textContent = formatTime(elapsed);
@@ -284,6 +281,22 @@ function showExercise() {
   $('phaseBtn').textContent = 'Start Set';
   $('bottomPanel').classList.remove('resting');
 }
+function advanceAfterSet() {
+  const ex = plan.exercises[state.currentExIdx];
+  if (!ex) { finishWorkout(); return; }
+  if (state.currentSet < ex.sets) {
+    state.currentSet++;
+  } else {
+    state.currentExIdx++;
+    state.currentSet = 1;
+  }
+  const next = plan.exercises[state.currentExIdx];
+  if (!next) { finishWorkout(); return; }
+  $('exerciseName').textContent = next.name;
+  $('setInfo').textContent = `Set ${state.currentSet} of ${next.sets} · ${next.targetWeightLb} lb × ${next.targetReps}`;
+  $('actualWeight').value = next.targetWeightLb;
+  $('actualReps').value = parseInt(next.targetReps) || 10;
+}
 $('phaseBtn').onclick = () => {
   if (state.phase === 'idle' || state.phase === 'rest') {
     startPhase('set');
@@ -300,7 +313,8 @@ $('phaseBtn').onclick = () => {
         skipped: false
       });
     }
-    startPhase('rest');
+    advanceAfterSet();
+    if (plan.exercises[state.currentExIdx]) startPhase('rest');
   }
 };
 $('startBtn').onclick = () => {
@@ -310,29 +324,17 @@ $('startBtn').onclick = () => {
   startMainTimer();
   showExercise();
 };
-$('completeSetBtn').onclick = () => {
-  const ex = plan.exercises[state.currentExIdx];
-  if (state.phase === 'set') {
-    const setSec = Math.floor((Date.now() - state.phaseStart) / 1000);
-    state.completedSets.push({ exercise: ex.name, set: state.currentSet, weight: +$('actualWeight').value, reps: +$('actualReps').value, setDurationSeconds: setSec, skipped: false });
-  } else {
-    state.completedSets.push({ exercise: ex.name, set: state.currentSet, weight: +$('actualWeight').value, reps: +$('actualReps').value, skipped: false });
-  }
-  if (state.currentSet < ex.sets) state.currentSet++;
-  else { state.currentExIdx++; state.currentSet = 1; }
-  showExercise();
-  startPhase('rest');
-};
 $('skipBtn').onclick = () => {
   state.completedSets.push({ exercise: plan.exercises[state.currentExIdx].name, set: state.currentSet, skipped: true });
-  const ex = plan.exercises[state.currentExIdx];
-  if (state.currentSet < ex.sets) state.currentSet++;
-  else { state.currentExIdx++; state.currentSet = 1; }
-  showExercise();
+  advanceAfterSet();
+  if (plan.exercises[state.currentExIdx]) showExercise();
 };
 $('addSetBtn').onclick = () => {
-  plan.exercises[state.currentExIdx].sets++;
-  showExercise();
+  const ex = plan.exercises[state.currentExIdx];
+  if (ex) {
+    ex.sets++;
+    $('setInfo').textContent = `Set ${state.currentSet} of ${ex.sets} · ${ex.targetWeightLb} lb × ${ex.targetReps}`;
+  }
 };
 $('endWorkoutBtn').onclick = () => {
   if (confirm('End workout early?')) finishWorkout();
@@ -342,7 +344,7 @@ function finishWorkout() {
   stopPhaseTimer();
   $('liveWorkout').classList.add('hidden');
   $('summary').classList.remove('hidden');
-  const total = Math.floor((Date.now() - state.startedAt)/1000);
+  const total = Math.floor((Date.now() - (state.startedAt || Date.now()))/1000);
   $('summaryContent').innerHTML = `<p>Total time: <strong>${formatTime(total)}</strong></p><p>Sets: <strong>${state.completedSets.filter(s=>!s.skipped).length}</strong></p><pre>${JSON.stringify({date:new Date().toISOString().slice(0,10), totalDurationSeconds:total, sets:state.completedSets}, null, 2)}</pre>`;
 }
 $('doneBtn').onclick = () => location.reload();
