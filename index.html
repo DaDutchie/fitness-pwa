@@ -59,12 +59,19 @@
   .bottom-panel { flex-shrink: 0; background: var(--card); border-radius: 16px; padding: 8px 10px; display: flex; align-items: center; gap: 10px; }
   .bottom-left { flex: 1; text-align: left; }
   .bottom-label { font-size: 0.75rem; color: var(--muted); margin-bottom: 1px; }
-  .bottom-timer { font-size: 2.4rem; font-weight: 700; line-height: 1; color: var(--set-color); }
+  .bottom-timer { font-size: 2.4rem; font-weight: 700; line-height: 1; color: var(--rest-color); }
   .bottom-panel.resting .bottom-timer { color: var(--rest-color); }
-  #phaseBtn { flex-shrink: 0; min-width: 130px; padding: 14px 16px; font-size: 1rem; background: var(--rest-color); }
+  .bottom-panel.setting .bottom-timer { color: var(--set-color); }
+  #phaseBtn { flex-shrink: 0; min-width: 130px; padding: 14px 16px; font-size: 1rem; background: var(--set-color); }
   .bottom-panel.resting #phaseBtn { background: var(--set-color); }
-  #summary { justify-content: center; }
-  pre { background: #111; padding: 12px; border-radius: 8px; overflow: auto; font-size: 0.75rem; max-height: 160px; }
+  .bottom-panel.setting #phaseBtn { background: var(--rest-color); }
+  #summary { justify-content: flex-start; overflow-y: auto; padding: 4px; }
+  .summary-card { background: var(--card); border-radius: 16px; padding: 14px; margin-bottom: 12px; }
+  .heat-row { display: flex; align-items: center; gap: 8px; margin: 6px 0; }
+  .heat-bar { flex: 1; height: 10px; background: #2a2f3a; border-radius: 6px; overflow: hidden; }
+  .heat-fill { height: 100%; border-radius: 6px; }
+  .set-list { font-size: 0.9rem; }
+  .set-item { padding: 6px 0; border-bottom: 1px solid #2a2f3a; }
   .picker-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.55); z-index: 1000; }
   .picker { position: absolute; background: #1a1d24; border-radius: 16px; padding: 12px; width: 200px; box-shadow: 0 10px 40px rgba(0,0,0,0.5); }
   .picker-list { max-height: 180px; overflow-y: auto; text-align: center; }
@@ -144,10 +151,10 @@
   </div>
 </div>
 
-<div id="summary" class="card hidden">
+<div id="summary" class="hidden">
   <h1>Workout Complete</h1>
   <div id="summaryContent"></div>
-  <button id="doneBtn" style="margin-top:12px">Done</button>
+  <button id="doneBtn" style="margin-top:8px">Done</button>
 </div>
 
 <script>
@@ -162,6 +169,27 @@ const exerciseImages = {
   "Dumbbell Curl": ["images/curl_start.jpg", "images/curl_top.jpg"],
   "Dumbbell Lunge": ["images/lunge_start.jpg", "images/lunge_bottom.jpg"],
   "Hip Thrust": ["images/thrust_start.jpg", "images/thrust_top.jpg"]
+};
+
+const muscleMap = {
+  "Dumbbell Goblet Squat": ["Quads", "Glutes", "Core"],
+  "Dumbbell Romanian Deadlift": ["Hamstrings", "Glutes", "Lower Back"],
+  "Dumbbell Lunge": ["Quads", "Glutes"],
+  "Hip Thrust": ["Glutes", "Hamstrings"],
+  "Dumbbell Calf Raise": ["Calves"],
+  "Bulgarian Split Squat": ["Quads", "Glutes"],
+  "Dumbbell Bench Press": ["Chest", "Triceps", "Front Delts"],
+  "Dumbbell Shoulder Press": ["Shoulders", "Triceps"],
+  "Dumbbell Lateral Raise": ["Side Delts"],
+  "Dumbbell Chest Fly": ["Chest"],
+  "Overhead Tricep Extension": ["Triceps"],
+  "Pull-ups": ["Lats", "Biceps", "Upper Back"],
+  "Dumbbell Bent-Over Row": ["Lats", "Upper Back", "Biceps"],
+  "Dumbbell Curl": ["Biceps"],
+  "Hammer Curl": ["Biceps", "Forearms"],
+  "Band Face Pull": ["Rear Delts", "Upper Back"],
+  "Plank": ["Core"],
+  "Jump Rope": ["Calves", "Cardio"]
 };
 
 let pickerTarget = null, pickerValues = [];
@@ -215,7 +243,8 @@ const plan = {
 let state = {
   startedAt: null, currentExIdx: 0, currentSet: 1, completedSets: [],
   phase: 'idle',
-  phaseStart: null, phaseInterval: null, mainInterval: null
+  phaseStart: null, phaseInterval: null, mainInterval: null,
+  mainStarted: false
 };
 const $ = id => document.getElementById(id);
 
@@ -275,6 +304,8 @@ $('addExerciseBtn').onclick = () => {
 };
 function formatTime(sec) { return `${Math.floor(sec/60)}:${(sec%60).toString().padStart(2,'0')}`; }
 function startMainTimer() {
+  if (state.mainStarted) return;
+  state.mainStarted = true;
   state.startedAt = Date.now();
   state.mainInterval = setInterval(() => $('mainTimer').textContent = formatTime(Math.floor((Date.now()-state.startedAt)/1000)), 1000);
 }
@@ -287,13 +318,16 @@ function startPhase(mode) {
   state.phase = mode;
   state.phaseStart = Date.now();
   const panel = $('bottomPanel');
-  panel.classList.toggle('resting', mode === 'rest');
+  panel.classList.remove('resting', 'setting');
+  if (mode === 'set') panel.classList.add('setting');
+  else if (mode === 'rest') panel.classList.add('resting');
   $('bottomLabel').textContent = mode === 'set' ? 'Set time' : 'Rest';
   $('phaseBtn').textContent = mode === 'set' ? 'Start Rest' : 'Start Set';
   state.phaseInterval = setInterval(() => {
     const elapsed = Math.floor((Date.now() - state.phaseStart) / 1000);
     $('bottomTimer').textContent = formatTime(elapsed);
   }, 200);
+  if (mode === 'set' && !state.mainStarted) startMainTimer();
 }
 function updateIllustration(name) {
   const area = $('liveIllustration');
@@ -313,7 +347,7 @@ function showExercise() {
   $('bottomLabel').textContent = 'Ready';
   $('bottomTimer').textContent = '0:00';
   $('phaseBtn').textContent = 'Start Set';
-  $('bottomPanel').classList.remove('resting');
+  $('bottomPanel').classList.remove('resting', 'setting');
 }
 function advanceAfterSet() {
   const ex = plan.exercises[state.currentExIdx];
@@ -356,7 +390,6 @@ $('startBtn').onclick = () => {
   if (!plan.exercises.length) return alert('Add at least one exercise');
   $('preWorkout').classList.add('hidden');
   $('liveWorkout').classList.remove('hidden');
-  startMainTimer();
   showExercise();
 };
 $('skipBtn').onclick = () => {
@@ -374,13 +407,59 @@ $('addSetBtn').onclick = () => {
 $('endWorkoutBtn').onclick = () => {
   if (confirm('End workout early?')) finishWorkout();
 };
+function intensityColor(score) {
+  const t = Math.min(1, Math.max(0, score / 100));
+  const r = Math.round(59 + t * 196);
+  const g = Math.round(130 - t * 80);
+  const b = Math.round(246 - t * 180);
+  return `rgb(${r},${g},${b})`;
+}
 function finishWorkout() {
   clearInterval(state.mainInterval);
   stopPhaseTimer();
   $('liveWorkout').classList.add('hidden');
   $('summary').classList.remove('hidden');
-  const total = Math.floor((Date.now() - (state.startedAt || Date.now()))/1000);
-  $('summaryContent').innerHTML = `<p>Total time: <strong>${formatTime(total)}</strong></p><p>Sets: <strong>${state.completedSets.filter(s=>!s.skipped).length}</strong></p><pre>${JSON.stringify({date:new Date().toISOString().slice(0,10), totalDurationSeconds:total, sets:state.completedSets}, null, 2)}</pre>`;
+  const total = state.startedAt ? Math.floor((Date.now() - state.startedAt)/1000) : 0;
+  const done = state.completedSets.filter(s => !s.skipped);
+  const byExercise = {};
+  done.forEach(s => {
+    if (!byExercise[s.exercise]) byExercise[s.exercise] = [];
+    byExercise[s.exercise].push(s);
+  });
+  const muscleScore = {};
+  done.forEach(s => {
+    const muscles = muscleMap[s.exercise] || [];
+    const vol = (s.weight || 0) * (s.reps || 0);
+    muscles.forEach(m => {
+      muscleScore[m] = (muscleScore[m] || 0) + vol / 10 + 8;
+    });
+  });
+  const maxScore = Math.max(1, ...Object.values(muscleScore));
+  const heatHtml = Object.entries(muscleScore)
+    .sort((a,b) => b[1] - a[1])
+    .map(([m, sc]) => {
+      const pct = Math.round((sc / maxScore) * 100);
+      return `<div class="heat-row"><span style="width:110px;font-size:0.85rem">${m}</span><div class="heat-bar"><div class="heat-fill" style="width:${pct}%;background:${intensityColor(pct)}"></div></div><span class="muted" style="font-size:0.75rem">${pct}%</span></div>`;
+    }).join('') || '<p class="muted">No sets logged.</p>';
+  const setHtml = Object.entries(byExercise).map(([name, sets]) => {
+    const lines = sets.map(s => `Set ${s.set}: ${s.weight} lb × ${s.reps} (${s.setDurationSeconds||'?'}s)`).join('<br>');
+    return `<div class="set-item"><strong>${name}</strong><br>${lines}</div>`;
+  }).join('');
+  $('summaryContent').innerHTML = `
+    <div class="summary-card">
+      <div style="display:flex;justify-content:space-between"><span>Total time</span><strong>${formatTime(total)}</strong></div>
+      <div style="display:flex;justify-content:space-between;margin-top:6px"><span>Sets completed</span><strong>${done.length}</strong></div>
+    </div>
+    <div class="summary-card">
+      <h1 style="font-size:1.1rem;margin-bottom:8px">Muscle Heat Map</h1>
+      <p class="muted" style="font-size:0.8rem;margin:0 0 8px">Intensity based on volume (weight × reps). Higher = more likely to feel worked/sore.</p>
+      ${heatHtml}
+    </div>
+    <div class="summary-card">
+      <h1 style="font-size:1.1rem;margin-bottom:8px">Sets</h1>
+      <div class="set-list">${setHtml || '<span class="muted">None</span>'}</div>
+    </div>
+  `;
 }
 $('doneBtn').onclick = () => location.reload();
 renderPlan();
