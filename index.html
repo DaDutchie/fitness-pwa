@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Fitness">
+<meta name="theme-color" content="#0f1115">
+<title>Fitness Live Workout</title>
+<link rel="manifest" href="data:application/json,{&quot;name&quot;:&quot;Fitness&quot;,&quot;display&quot;:&quot;standalone&quot;,&quot;start_url&quot;:&quot;.&quot;,&quot;background_color&quot;:&quot;#0f1115&quot;,&quot;theme_color&quot;:&quot;#0f1115&quot;}">
+<style>
+  :root {
+    --bg: #0f1115;
+    --card: #1a1d24;
+    --accent: #3b82f6;
+    --accent-dim: #1e40af;
+    --text: #e5e7eb;
+    --muted: #9ca3af;
+    --success: #10b981;
+    --danger: #ef4444;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100dvh;
+    padding: env(safe-area-inset-top) 16px env(safe-area-inset-bottom);
+  }
+  .timer {
+    font-size: 2.8rem;
+    font-weight: 700;
+    text-align: center;
+    padding: 12px 0;
+    letter-spacing: -1px;
+  }
+  .card {
+    background: var(--card);
+    border-radius: 16px;
+    padding: 20px;
+    margin-bottom: 16px;
+  }
+  h1 { font-size: 1.4rem; margin: 0 0 8px; }
+  .muted { color: var(--muted); font-size: 0.9rem; }
+  .row { display: flex; gap: 12px; margin: 12px 0; }
+  .row > * { flex: 1; }
+  label { display: block; font-size: 0.8rem; color: var(--muted); margin-bottom: 4px; }
+  input, button {
+    width: 100%;
+    padding: 14px;
+    border-radius: 12px;
+    border: none;
+    font-size: 1rem;
+  }
+  input {
+    background: #2a2f3a;
+    color: var(--text);
+    text-align: center;
+    font-weight: 600;
+  }
+  button {
+    background: var(--accent);
+    color: white;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  button.secondary { background: #374151; }
+  button.success { background: var(--success); }
+  button.danger { background: var(--danger); }
+  .rest-timer {
+    font-size: 2.2rem;
+    text-align: center;
+    color: var(--success);
+    margin: 8px 0;
+  }
+  .hidden { display: none; }
+  .illustration-area {
+    height: 220px;
+    background: #111827;
+    border-radius: 12px;
+    margin-bottom: 12px;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+  }
+  .illustration-area img {
+    height: 100%;
+    width: auto;
+    object-fit: contain;
+  }
+  .exercise-item {
+    border-bottom: 1px solid #374151;
+    padding: 8px 0;
+    cursor: pointer;
+  }
+  .exercise-item.expanded .details { display: block; }
+  .details { display: none; margin-top: 8px; }
+  .next-set { background: #111827; padding: 12px; border-radius: 12px; margin-top: 12px; }
+  .picker-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.5);
+    z-index: 1000;
+  }
+  .picker {
+    position: absolute;
+    background: #1a1d24;
+    border-radius: 16px;
+    padding: 12px;
+    width: 220px;
+    box-shadow: 0 10px 40px rgba(0,0,0,0.5);
+  }
+  .picker-list {
+    max-height: 200px;
+    overflow-y: auto;
+    text-align: center;
+  }
+  .picker-item {
+    padding: 10px;
+    cursor: pointer;
+  }
+  .picker-item.selected {
+    background: #3b82f6;
+    border-radius: 8px;
+  }
+</style>
+</head>
+<body>
+<div id="preWorkout">
+  <h1>Today’s Workout</h1>
+  <div id="planList"></div>
+  <button id="startBtn">Start Workout</button>
+</div>
+
+<div id="liveWorkout" class="hidden">
+  <div class="timer" id="mainTimer">0:00</div>
+  <div class="card">
+    <h1 id="exerciseName">Exercise</h1>
+    <div class="illustration-area" id="liveIllustration"></div>
+    <div id="setInfo" class="muted">Set 1 of 3</div>
+    <div class="row">
+      <div>
+        <label>Weight (lb)</label>
+        <input id="actualWeight" type="text" inputmode="decimal" readonly>
+      </div>
+      <div>
+        <label>Reps</label>
+        <input id="actualReps" type="text" inputmode="numeric" readonly>
+      </div>
+    </div>
+    <button id="completeSetBtn" class="success">Complete Set</button>
+    <div class="row" style="margin-top:8px">
+      <button id="skipBtn" class="secondary">Skip Set</button>
+      <button id="addSetBtn" class="secondary">Add Set</button>
+    </div>
+  </div>
+
+  <div id="restCard" class="card hidden">
+    <div class="muted" style="text-align:center">Rest</div>
+    <div class="rest-timer" id="restTimer">0:00</div>
+    <div class="muted" style="text-align:center" id="restTarget">Target 2:30</div>
+    <div class="next-set" id="nextSetPreview"></div>
+    <button id="startNextBtn" style="margin-top:12px">Start Next Set</button>
+  </div>
+</div>
+
+<div id="summary" class="card hidden">
+  <h1>Workout Complete</h1>
+  <div id="summaryContent"></div>
+  <button id="doneBtn" style="margin-top:16px">Done</button>
+</div>
+
+<script>
+// Picker state
+let pickerTarget = null;
+let pickerValues = [];
+
+function openPicker(inputId, min, max, step = 1) {
+  pickerTarget = inputId;
+  const inputEl = document.getElementById(inputId);
+  const current = parseFloat(inputEl.value) || min;
+  pickerValues = [];
+  for (let v = min; v <= max; v += step) pickerValues.push(v);
+  
+  const overlay = document.createElement('div');
+  overlay.className = 'picker-overlay';
+  overlay.id = 'pickerOverlay';
+  
+  const rect = inputEl.getBoundingClientRect();
+  const picker = document.createElement('div');
+  picker.className = 'picker';
+  picker.style.left = Math.max(8, rect.left + rect.width/2 - 110) + 'px';
+  picker.style.top = Math.max(8, rect.top - 10) + 'px';
+  
+  picker.innerHTML = `
+    <div style="display:flex;justify-content:space-between;margin-bottom:8px">
+      <button id="pickerCancel" class="secondary" style="width:auto;padding:6px 12px;font-size:0.9rem">Cancel</button>
+      <button id="pickerDone" style="width:auto;padding:6px 12px;font-size:0.9rem">Done</button>
+    </div>
+    <div class="picker-list" id="pickerList"></div>
+  `;
+  overlay.appendChild(picker);
+  document.body.appendChild(overlay);
+  
+  const list = document.getElementById('pickerList');
+  pickerValues.forEach(v => {
+    const div = document.createElement('div');
+    div.className = 'picker-item' + (Math.abs(v - current) < 0.01 ? ' selected' : '');
+    div.textContent = v;
+    div.dataset.value = v;
+    list.appendChild(div);
+  });
+  
+  setTimeout(() => {
+    const selected = list.querySelector('.selected');
+    if (selected) selected.scrollIntoView({ block: 'center' });
+  }, 50);
+  
+  document.getElementById('pickerCancel').onclick = () => overlay.remove();
+  document.getElementById('pickerDone').onclick = () => {
+    const sel = list.querySelector('.selected') || list.querySelector('.picker-item');
+    if (sel) inputEl.value = sel.dataset.value;
+    overlay.remove();
+  };
+  
+  list.onclick = (e) => {
+    const item = e.target.closest('.picker-item');
+    if (!item) return;
+    list.querySelectorAll('.picker-item').forEach(el => el.classList.remove('selected'));
+    item.classList.add('selected');
+  };
+  
+  overlay.onclick = (e) => { if (e.target === overlay) overlay.remove(); };
+}
+
+document.getElementById('actualWeight').onclick = () => openPicker('actualWeight', 5, 200, 2.5);
+document.getElementById('actualReps').onclick = () => openPicker('actualReps', 1, 30, 1);
+
+const exerciseImages = {};
+const plan = {
+  exercises: [
+    { name: "Dumbbell Goblet Squat", muscleGroups: ["quads","glutes"], sets: 3, targetReps: "10-12", targetWeightLb: 55, restSeconds: 150 },
+    { name: "Dumbbell Romanian Deadlift", muscleGroups: ["hamstrings","glutes"], sets: 3, targetReps: "10-12", targetWeightLb: 40, restSeconds: 120 },
+    { name: "Dumbbell Shoulder Press", muscleGroups: ["shoulders","triceps"], sets: 3, targetReps: "8-12", targetWeightLb: 30, restSeconds: 120 },
+    { name: "Dumbbell Lateral Raise", muscleGroups: ["side delts"], sets: 3, targetReps: "12-15", targetWeightLb: 15, restSeconds: 75 }
+  ]
+};
+
+let state = {
+  startedAt: null,
+  currentExIdx: 0,
+  currentSet: 1,
+  completedSets: [],
+  restStart: null,
+  restInterval: null,
+  mainInterval: null
+};
+
+const $ = id => document.getElementById(id);
+
+function renderPlan() {
+  const list = $('planList');
+  list.innerHTML = plan.exercises.map((ex, idx) => 
+    `<div class="exercise-item" data-idx="${idx}">
+      <strong>${ex.name}</strong><br>
+      <span class="muted">${ex.sets} sets · ${ex.targetWeightLb} lb × ${ex.targetReps}</span>
+      <div class="details">
+        <div class="illustration-area" id="preIllu${idx}"></div>
+        <p class="muted">Tap to expand/collapse. Images show start and bottom/top positions.</p>
+      </div>
+    </div>`
+  ).join('');
+  
+  document.querySelectorAll('.exercise-item').forEach(item => {
+    item.onclick = () => {
+      const wasExpanded = item.classList.contains('expanded');
+      document.querySelectorAll('.exercise-item').forEach(el => el.classList.remove('expanded'));
+      if (!wasExpanded) item.classList.add('expanded');
+    };
+  });
+}
+
+function formatTime(sec) {
+  const m = Math.floor(sec / 60);
+  const s = sec % 60;
+  return `${m}:${s.toString().padStart(2,'0')}`;
+}
+
+function startMainTimer() {
+  state.startedAt = Date.now();
+  state.mainInterval = setInterval(() => {
+    const elapsed = Math.floor((Date.now() - state.startedAt) / 1000);
+    $('mainTimer').textContent = formatTime(elapsed);
+  }, 1000);
+}
+
+function showExercise() {
+  const ex = plan.exercises[state.currentExIdx];
+  if (!ex) { finishWorkout(); return; }
+  $('exerciseName').textContent = ex.name;
+  $('setInfo').textContent = `Set ${state.currentSet} of ${ex.sets} · Target ${ex.targetWeightLb} lb × ${ex.targetReps}`;
+  $('actualWeight').value = ex.targetWeightLb;
+  $('actualReps').value = parseInt(ex.targetReps) || 10;
+  $('restCard').classList.add('hidden');
+  $('liveIllustration').innerHTML = '<span class="muted">Exercise form illustrations</span>';
+}
+
+function startRest() {
+  const ex = plan.exercises[state.currentExIdx];
+  state.restStart = Date.now();
+  $('restCard').classList.remove('hidden');
+  $('restTarget').textContent = `Target ${formatTime(ex.restSeconds)}`;
+  const nextEx = plan.exercises[state.currentExIdx];
+  const nextSet = state.currentSet + 1;
+  if (nextSet <= nextEx.sets) {
+    $('nextSetPreview').innerHTML = `<strong>Next:</strong> ${nextEx.name} Set ${nextSet}`;
+  } else if (state.currentExIdx + 1 < plan.exercises.length) {
+    const n = plan.exercises[state.currentExIdx + 1];
+    $('nextSetPreview').innerHTML = `<strong>Next exercise:</strong> ${n.name}`;
+  } else {
+    $('nextSetPreview').innerHTML = `<strong>Last set!</strong>`;
+  }
+  state.restInterval = setInterval(() => {
+    const elapsed = Math.floor((Date.now() - state.restStart) / 1000);
+    $('restTimer').textContent = formatTime(elapsed);
+  }, 200);
+}
+
+$('startBtn').onclick = () => {
+  $('preWorkout').classList.add('hidden');
+  $('liveWorkout').classList.remove('hidden');
+  startMainTimer();
+  showExercise();
+};
+
+$('completeSetBtn').onclick = () => {
+  const ex = plan.exercises[state.currentExIdx];
+  state.completedSets.push({
+    exercise: ex.name,
+    set: state.currentSet,
+    weight: +$('actualWeight').value,
+    reps: +$('actualReps').value,
+    skipped: false
+  });
+  startRest();
+};
+
+$('startNextBtn').onclick = () => {
+  clearInterval(state.restInterval);
+  const restSec = Math.floor((Date.now() - state.restStart) / 1000);
+  if (state.completedSets.length > 0) {
+    state.completedSets[state.completedSets.length - 1].restSecondsAfter = restSec;
+  }
+  const ex = plan.exercises[state.currentExIdx];
+  if (state.currentSet < ex.sets) {
+    state.currentSet++;
+  } else {
+    state.currentExIdx++;
+    state.currentSet = 1;
+  }
+  showExercise();
+};
+
+$('skipBtn').onclick = () => {
+  const ex = plan.exercises[state.currentExIdx];
+  state.completedSets.push({ exercise: ex.name, set: state.currentSet, skipped: true });
+  if (state.currentSet < ex.sets) state.currentSet++;
+  else { state.currentExIdx++; state.currentSet = 1; }
+  showExercise();
+};
+
+$('addSetBtn').onclick = () => {
+  const ex = plan.exercises[state.currentExIdx];
+  ex.sets++;
+  if (!$('restCard').classList.contains('hidden')) {
+    const nextSet = state.currentSet + 1;
+    if (nextSet <= ex.sets) {
+      $('nextSetPreview').innerHTML = `<strong>Next:</strong> ${ex.name} Set ${nextSet}`;
+    }
+    $('setInfo').textContent = `Set ${state.currentSet} of ${ex.sets} · Target ${ex.targetWeightLb} lb × ${ex.targetReps}`;
+  } else {
+    showExercise();
+  }
+};
+
+function finishWorkout() {
+  clearInterval(state.mainInterval);
+  clearInterval(state.restInterval);
+  $('liveWorkout').classList.add('hidden');
+  $('summary').classList.remove('hidden');
+  const totalSec = Math.floor((Date.now() - state.startedAt) / 1000);
+  $('summaryContent').innerHTML = `
+    <p>Total time: <strong>${formatTime(totalSec)}</strong></p>
+    <p>Sets completed: <strong>${state.completedSets.filter(s => !s.skipped).length}</strong></p>
+    <pre style="background:#111;padding:12px;border-radius:8px;overflow:auto;font-size:0.8rem">${JSON.stringify({date: new Date().toISOString().slice(0,10), totalDurationSeconds: totalSec, sets: state.completedSets}, null, 2)}</pre>
+  `;
+}
+
+$('doneBtn').onclick = () => location.reload();
+
+renderPlan();
+plan.exercises.forEach((ex, idx) => {
+  const area = document.getElementById("preIllu" + idx);
+  if (area) area.innerHTML = '<span class="muted">Form illustrations</span>';
+});
+</script>
+</body>
+</html>
