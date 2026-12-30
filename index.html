@@ -21,53 +21,18 @@
     --danger: #ef4444;
   }
   * { box-sizing: border-box; }
-  html, body {
-    margin: 0;
-    height: 100%;
-    overflow: hidden;
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    background: var(--bg);
-    color: var(--text);
-  }
-  body {
-    padding: env(safe-area-inset-top) 12px env(safe-area-inset-bottom);
-    display: flex;
-    flex-direction: column;
-    height: 100dvh;
-  }
-  #preWorkout, #liveWorkout, #summary {
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-    overflow: hidden;
-  }
+  html, body { margin: 0; height: 100%; overflow: hidden; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--text); }
+  body { padding: env(safe-area-inset-top) 12px env(safe-area-inset-bottom); display: flex; flex-direction: column; height: 100dvh; }
+  #preWorkout, #liveWorkout, #summary { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
   .hidden { display: none !important; }
   h1 { font-size: 1.25rem; margin: 0 0 6px; }
   .muted { color: var(--muted); font-size: 0.85rem; }
-  button {
-    border: none;
-    border-radius: 12px;
-    padding: 12px 16px;
-    font-size: 1rem;
-    font-weight: 600;
-    cursor: pointer;
-    background: var(--accent);
-    color: white;
-  }
+  button { border: none; border-radius: 12px; padding: 12px 16px; font-size: 1rem; font-weight: 600; cursor: pointer; background: var(--accent); color: white; }
   button.secondary { background: #374151; }
   button.success { background: var(--success); }
   button.danger { background: var(--danger); }
   button.small { padding: 8px 12px; font-size: 0.85rem; }
-  input, select {
-    width: 100%;
-    padding: 10px;
-    border-radius: 10px;
-    border: none;
-    background: #2a2f3a;
-    color: var(--text);
-    font-size: 1rem;
-    text-align: center;
-  }
+  input, select { width: 100%; padding: 10px; border-radius: 10px; border: none; background: #2a2f3a; color: var(--text); font-size: 1rem; text-align: center; }
   #planList { flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; }
   .exercise-item { border-bottom: 1px solid #2a2f3a; padding: 10px 0; }
   .ex-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
@@ -75,47 +40,24 @@
   .ex-fields { display: grid; grid-template-columns: 1fr 1.2fr 1fr; gap: 6px; }
   .add-ex { margin: 8px 0; }
   #liveWorkout { gap: 8px; }
-  .live-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    flex-shrink: 0;
-  }
+  .live-header { display: flex; justify-content: space-between; align-items: center; flex-shrink: 0; }
   .timer { font-size: 1.8rem; font-weight: 700; letter-spacing: -0.5px; }
-  .live-main {
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-    background: var(--card);
-    border-radius: 16px;
-    padding: 12px;
-    min-height: 0;
-  }
-  .illustration-area {
-    flex: 1;
-    min-height: 120px;
-    max-height: 180px;
-    background: #111827;
-    border-radius: 12px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    margin: 8px 0;
-    overflow: hidden;
-  }
+  .live-main { flex: 1; display: flex; flex-direction: column; background: var(--card); border-radius: 16px; padding: 12px; min-height: 0; }
+  .illustration-area { flex: 1; min-height: 100px; max-height: 160px; background: #111827; border-radius: 12px; display: flex; align-items: center; justify-content: center; margin: 8px 0; overflow: hidden; }
   .set-row { display: flex; gap: 8px; margin: 6px 0; }
   .set-row > div { flex: 1; }
   .btn-row { display: flex; gap: 8px; margin-top: 8px; }
   .btn-row button { flex: 1; }
-  #restCard {
+  .bottom-panel {
     flex-shrink: 0;
     background: var(--card);
     border-radius: 16px;
     padding: 12px;
     text-align: center;
   }
-  .rest-timer { font-size: 2rem; font-weight: 700; color: var(--success); margin: 4px 0; }
-  .next-set { background: #111827; padding: 8px; border-radius: 10px; margin: 8px 0; font-size: 0.9rem; }
+  .bottom-label { font-size: 0.85rem; color: var(--muted); margin-bottom: 4px; }
+  .bottom-timer { font-size: 2.2rem; font-weight: 700; color: var(--success); margin: 4px 0; }
+  .bottom-panel.resting .bottom-timer { color: #60a5fa; }
   #summary { justify-content: center; }
   pre { background: #111; padding: 12px; border-radius: 8px; overflow: auto; font-size: 0.75rem; max-height: 200px; }
   .picker-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.55); z-index: 1000; }
@@ -172,12 +114,10 @@
       <button id="addSetBtn" class="secondary">+ Set</button>
     </div>
   </div>
-  <div id="restCard" class="hidden">
-    <div class="muted">Rest</div>
-    <div class="rest-timer" id="restTimer">0:00</div>
-    <div class="muted" id="restTarget">Target 2:30</div>
-    <div class="next-set" id="nextSetPreview"></div>
-    <button id="startNextBtn">Start Next Set</button>
+  <div class="bottom-panel" id="bottomPanel">
+    <div class="bottom-label" id="bottomLabel">Ready</div>
+    <div class="bottom-timer" id="bottomTimer">0:00</div>
+    <button id="phaseBtn">Start Set</button>
   </div>
 </div>
 
@@ -236,7 +176,11 @@ const plan = {
     { name: "Dumbbell Romanian Deadlift", sets: 3, targetReps: "10-12", targetWeightLb: 40, restSeconds: 120 }
   ]
 };
-let state = { startedAt: null, currentExIdx: 0, currentSet: 1, completedSets: [], restStart: null, restInterval: null, mainInterval: null };
+let state = {
+  startedAt: null, currentExIdx: 0, currentSet: 1, completedSets: [],
+  phase: 'idle',
+  phaseStart: null, phaseInterval: null, mainInterval: null
+};
 const $ = id => document.getElementById(id);
 
 function renderPlan() {
@@ -281,6 +225,23 @@ function startMainTimer() {
   state.startedAt = Date.now();
   state.mainInterval = setInterval(() => $('mainTimer').textContent = formatTime(Math.floor((Date.now()-state.startedAt)/1000)), 1000);
 }
+function stopPhaseTimer() {
+  if (state.phaseInterval) clearInterval(state.phaseInterval);
+  state.phaseInterval = null;
+}
+function startPhase(mode) {
+  stopPhaseTimer();
+  state.phase = mode;
+  state.phaseStart = Date.now();
+  const panel = $('bottomPanel');
+  panel.classList.toggle('resting', mode === 'rest');
+  $('bottomLabel').textContent = mode === 'set' ? 'Set time' : 'Rest';
+  $('phaseBtn').textContent = mode === 'set' ? 'Rest' : 'Start Set';
+  state.phaseInterval = setInterval(() => {
+    const elapsed = Math.floor((Date.now() - state.phaseStart) / 1000);
+    $('bottomTimer').textContent = formatTime(elapsed);
+  }, 200);
+}
 function showExercise() {
   const ex = plan.exercises[state.currentExIdx];
   if (!ex) { finishWorkout(); return; }
@@ -288,17 +249,32 @@ function showExercise() {
   $('setInfo').textContent = `Set ${state.currentSet} of ${ex.sets} · ${ex.targetWeightLb} lb × ${ex.targetReps}`;
   $('actualWeight').value = ex.targetWeightLb;
   $('actualReps').value = parseInt(ex.targetReps) || 10;
-  $('restCard').classList.add('hidden');
+  stopPhaseTimer();
+  state.phase = 'idle';
+  $('bottomLabel').textContent = 'Ready';
+  $('bottomTimer').textContent = '0:00';
+  $('phaseBtn').textContent = 'Start Set';
+  $('bottomPanel').classList.remove('resting');
 }
-function startRest() {
-  const ex = plan.exercises[state.currentExIdx];
-  state.restStart = Date.now();
-  $('restCard').classList.remove('hidden');
-  $('restTarget').textContent = `Target ${formatTime(ex.restSeconds)}`;
-  const next = state.currentSet + 1;
-  $('nextSetPreview').innerHTML = next <= ex.sets ? `<strong>Next:</strong> Set ${next}` : (state.currentExIdx + 1 < plan.exercises.length ? `<strong>Next:</strong> ${plan.exercises[state.currentExIdx+1].name}` : '<strong>Last set</strong>');
-  state.restInterval = setInterval(() => $('restTimer').textContent = formatTime(Math.floor((Date.now()-state.restStart)/1000)), 200);
-}
+$('phaseBtn').onclick = () => {
+  if (state.phase === 'idle' || state.phase === 'rest') {
+    startPhase('set');
+  } else if (state.phase === 'set') {
+    const setSec = Math.floor((Date.now() - state.phaseStart) / 1000);
+    const ex = plan.exercises[state.currentExIdx];
+    if (ex) {
+      state.completedSets.push({
+        exercise: ex.name,
+        set: state.currentSet,
+        weight: +$('actualWeight').value,
+        reps: +$('actualReps').value,
+        setDurationSeconds: setSec,
+        skipped: false
+      });
+    }
+    startPhase('rest');
+  }
+};
 $('startBtn').onclick = () => {
   if (!plan.exercises.length) return alert('Add at least one exercise');
   $('preWorkout').classList.add('hidden');
@@ -308,17 +284,16 @@ $('startBtn').onclick = () => {
 };
 $('completeSetBtn').onclick = () => {
   const ex = plan.exercises[state.currentExIdx];
-  state.completedSets.push({ exercise: ex.name, set: state.currentSet, weight: +$('actualWeight').value, reps: +$('actualReps').value, skipped: false });
-  startRest();
-};
-$('startNextBtn').onclick = () => {
-  clearInterval(state.restInterval);
-  const restSec = Math.floor((Date.now() - state.restStart)/1000);
-  if (state.completedSets.length) state.completedSets.at(-1).restSecondsAfter = restSec;
-  const ex = plan.exercises[state.currentExIdx];
+  if (state.phase === 'set') {
+    const setSec = Math.floor((Date.now() - state.phaseStart) / 1000);
+    state.completedSets.push({ exercise: ex.name, set: state.currentSet, weight: +$('actualWeight').value, reps: +$('actualReps').value, setDurationSeconds: setSec, skipped: false });
+  } else {
+    state.completedSets.push({ exercise: ex.name, set: state.currentSet, weight: +$('actualWeight').value, reps: +$('actualReps').value, skipped: false });
+  }
   if (state.currentSet < ex.sets) state.currentSet++;
   else { state.currentExIdx++; state.currentSet = 1; }
   showExercise();
+  startPhase('rest');
 };
 $('skipBtn').onclick = () => {
   state.completedSets.push({ exercise: plan.exercises[state.currentExIdx].name, set: state.currentSet, skipped: true });
@@ -329,18 +304,14 @@ $('skipBtn').onclick = () => {
 };
 $('addSetBtn').onclick = () => {
   plan.exercises[state.currentExIdx].sets++;
-  if (!$('restCard').classList.contains('hidden')) {
-    const n = state.currentSet + 1;
-    if (n <= plan.exercises[state.currentExIdx].sets) $('nextSetPreview').innerHTML = `<strong>Next:</strong> Set ${n}`;
-    $('setInfo').textContent = `Set ${state.currentSet} of ${plan.exercises[state.currentExIdx].sets}`;
-  } else showExercise();
+  showExercise();
 };
 $('endWorkoutBtn').onclick = () => {
   if (confirm('End workout early?')) finishWorkout();
 };
 function finishWorkout() {
   clearInterval(state.mainInterval);
-  clearInterval(state.restInterval);
+  stopPhaseTimer();
   $('liveWorkout').classList.add('hidden');
   $('summary').classList.remove('hidden');
   const total = Math.floor((Date.now() - state.startedAt)/1000);
