@@ -24,49 +24,47 @@
   }
   * { box-sizing: border-box; }
   html, body { margin: 0; height: 100%; overflow: hidden; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--text); }
-  body { padding: env(safe-area-inset-top) 10px env(safe-area-inset-bottom); display: flex; flex-direction: column; height: 100dvh; }
+  body { padding: calc(env(safe-area-inset-top) + 8px) 10px env(safe-area-inset-bottom); display: flex; flex-direction: column; height: 100dvh; }
   #preWorkout, #liveWorkout, #summary { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
   .hidden { display: none !important; }
-  h1 { font-size: 1.3rem; margin: 0 0 4px; }
+  h1 { font-size: 1.35rem; margin: 0 0 4px; }
   .muted { color: var(--muted); font-size: 0.85rem; }
-  button { border: none; border-radius: 12px; padding: 14px 16px; font-size: 1.05rem; font-weight: 600; cursor: pointer; background: var(--accent); color: white; }
+  button { border: none; border-radius: 12px; padding: 12px 14px; font-size: 1rem; font-weight: 600; cursor: pointer; background: var(--accent); color: white; }
   button.secondary { background: #374151; }
   button.success { background: var(--success); }
   button.danger { background: var(--danger); }
-  button.small { padding: 8px 12px; font-size: 0.85rem; }
-  input, select { width: 100%; padding: 10px; border-radius: 10px; border: none; background: #2a2f3a; color: var(--text); font-size: 1rem; text-align: center; }
+  button.small { padding: 6px 10px; font-size: 0.8rem; }
+  input, select { width: 100%; padding: 8px; border-radius: 10px; border: none; background: #2a2f3a; color: var(--text); font-size: 1rem; text-align: center; }
   #planList { flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; }
-  .exercise-item { border-bottom: 1px solid #2a2f3a; padding: 8px 0; }
-  .ex-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; }
+  .exercise-item { border-bottom: 1px solid #2a2f3a; padding: 8px 0; cursor: pointer; }
+  .ex-header { display: flex; justify-content: space-between; align-items: center; }
   .ex-controls { display: flex; gap: 4px; }
-  .ex-fields { display: grid; grid-template-columns: 1fr 1.2fr 1fr; gap: 6px; }
+  .ex-fields { display: grid; grid-template-columns: 1fr 1.2fr 1fr; gap: 6px; margin-top: 6px; }
+  .details { display: none; margin-top: 8px; }
+  .exercise-item.expanded .details { display: block; }
+  .pre-images { display: flex; gap: 4px; height: 140px; background: #111827; border-radius: 10px; overflow: hidden; }
+  .pre-images img { flex: 1; height: 100%; object-fit: contain; background: #0f1115; }
   .add-ex { margin: 6px 0; }
-  #liveWorkout { gap: 6px; }
+  #liveWorkout { gap: 4px; }
   .live-header { display: flex; justify-content: space-between; align-items: center; flex-shrink: 0; }
-  .timer { font-size: 1.7rem; font-weight: 700; letter-spacing: -0.5px; }
-  .live-main { flex: 1; display: flex; flex-direction: column; background: var(--card); border-radius: 16px; padding: 10px; min-height: 0; }
-  .illustration-area { flex: 1; min-height: 90px; max-height: 140px; background: #111827; border-radius: 12px; display: flex; align-items: center; justify-content: center; margin: 6px 0; overflow: hidden; }
+  .timer { font-size: 1.6rem; font-weight: 700; letter-spacing: -0.5px; }
+  .live-main { flex: 1; display: flex; flex-direction: column; background: var(--card); border-radius: 16px; padding: 8px 10px; min-height: 0; }
+  #exerciseName { font-size: 1.45rem; margin: 0 0 2px; }
+  .illustration-area { flex: 1; min-height: 100px; max-height: 160px; background: #111827; border-radius: 12px; display: flex; align-items: center; justify-content: center; gap: 4px; margin: 4px 0; overflow: hidden; }
+  .illustration-area img { height: 100%; width: auto; object-fit: contain; }
   .set-row { display: flex; gap: 8px; margin: 4px 0; }
   .set-row > div { flex: 1; }
-  .btn-row { display: flex; gap: 8px; margin-top: 6px; }
+  .btn-row { display: flex; gap: 8px; margin-top: 4px; }
   .btn-row button { flex: 1; }
-  .bottom-panel {
-    flex-shrink: 0;
-    background: var(--card);
-    border-radius: 16px;
-    padding: 10px 12px;
-    display: flex;
-    align-items: center;
-    gap: 12px;
-  }
+  .bottom-panel { flex-shrink: 0; background: var(--card); border-radius: 16px; padding: 8px 10px; display: flex; align-items: center; gap: 10px; }
   .bottom-left { flex: 1; text-align: left; }
-  .bottom-label { font-size: 0.8rem; color: var(--muted); margin-bottom: 2px; }
-  .bottom-timer { font-size: 2.6rem; font-weight: 700; line-height: 1; color: var(--set-color); }
+  .bottom-label { font-size: 0.75rem; color: var(--muted); margin-bottom: 1px; }
+  .bottom-timer { font-size: 2.4rem; font-weight: 700; line-height: 1; color: var(--set-color); }
   .bottom-panel.resting .bottom-timer { color: var(--rest-color); }
-  #phaseBtn { flex-shrink: 0; min-width: 140px; padding: 16px 18px; font-size: 1.05rem; background: var(--rest-color); }
+  #phaseBtn { flex-shrink: 0; min-width: 130px; padding: 14px 16px; font-size: 1rem; background: var(--rest-color); }
   .bottom-panel.resting #phaseBtn { background: var(--set-color); }
   #summary { justify-content: center; }
-  pre { background: #111; padding: 12px; border-radius: 8px; overflow: auto; font-size: 0.75rem; max-height: 180px; }
+  pre { background: #111; padding: 12px; border-radius: 8px; overflow: auto; font-size: 0.75rem; max-height: 160px; }
   .picker-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.55); z-index: 1000; }
   .picker { position: absolute; background: #1a1d24; border-radius: 16px; padding: 12px; width: 200px; box-shadow: 0 10px 40px rgba(0,0,0,0.5); }
   .picker-list { max-height: 180px; overflow-y: auto; text-align: center; }
@@ -108,9 +106,9 @@
         <option>Jump Rope</option>
       </optgroup>
     </select>
-    <button id="addExerciseBtn" class="secondary" style="margin-top:6px; width:100%">Add</button>
+    <button id="addExerciseBtn" class="secondary" style="margin-top:4px; width:100%">Add</button>
   </div>
-  <button id="startBtn" style="margin-top:6px">Start Workout</button>
+  <button id="startBtn" style="margin-top:4px">Start Workout</button>
 </div>
 
 <div id="liveWorkout" class="hidden">
@@ -121,14 +119,14 @@
   <div class="live-main">
     <h1 id="exerciseName">Exercise</h1>
     <div id="setInfo" class="muted">Set 1 of 3</div>
-    <div class="illustration-area" id="liveIllustration"><span class="muted">Form illustrations available</span></div>
+    <div class="illustration-area" id="liveIllustration"></div>
     <div class="set-row">
       <div>
-        <label class="muted" style="font-size:0.75rem">Weight</label>
+        <label class="muted" style="font-size:0.7rem">Weight</label>
         <input id="actualWeight" type="text" inputmode="decimal" readonly>
       </div>
       <div>
-        <label class="muted" style="font-size:0.75rem">Reps</label>
+        <label class="muted" style="font-size:0.7rem">Reps</label>
         <input id="actualReps" type="text" inputmode="numeric" readonly>
       </div>
     </div>
@@ -149,10 +147,23 @@
 <div id="summary" class="card hidden">
   <h1>Workout Complete</h1>
   <div id="summaryContent"></div>
-  <button id="doneBtn" style="margin-top:16px">Done</button>
+  <button id="doneBtn" style="margin-top:12px">Done</button>
 </div>
 
 <script>
+const exerciseImages = {
+  "Dumbbell Goblet Squat": ["images/goblet_start.jpg", "images/goblet_bottom.jpg"],
+  "Dumbbell Romanian Deadlift": ["images/rdl_start.jpg", "images/rdl_bottom.jpg"],
+  "Dumbbell Shoulder Press": ["images/press_start.jpg", "images/press_top.jpg"],
+  "Dumbbell Lateral Raise": ["images/lateral_start.jpg", "images/lateral_top.jpg"],
+  "Dumbbell Bench Press": ["images/bench_start.jpg", "images/bench_top.jpg"],
+  "Dumbbell Bent-Over Row": ["images/row_start.jpg", "images/row_top.jpg"],
+  "Pull-ups": ["images/pullup_start.jpg", "images/pullup_top.jpg"],
+  "Dumbbell Curl": ["images/curl_start.jpg", "images/curl_top.jpg"],
+  "Dumbbell Lunge": ["images/lunge_start.jpg", "images/lunge_bottom.jpg"],
+  "Hip Thrust": ["images/thrust_start.jpg", "images/thrust_top.jpg"]
+};
+
 let pickerTarget = null, pickerValues = [];
 function openPicker(inputId, min, max, step = 1) {
   const inputEl = document.getElementById(inputId);
@@ -209,8 +220,11 @@ let state = {
 const $ = id => document.getElementById(id);
 
 function renderPlan() {
-  $('planList').innerHTML = plan.exercises.map((ex, idx) => `
-    <div class="exercise-item">
+  $('planList').innerHTML = plan.exercises.map((ex, idx) => {
+    const imgs = exerciseImages[ex.name] || [];
+    const imgHtml = imgs.map(src => `<img src="${src}" alt="">`).join('');
+    return `
+    <div class="exercise-item" data-idx="${idx}">
       <div class="ex-header">
         <strong>${ex.name}</strong>
         <div class="ex-controls">
@@ -219,18 +233,32 @@ function renderPlan() {
           <button class="small danger delete-ex" data-idx="${idx}">✕</button>
         </div>
       </div>
-      <div class="ex-fields">
-        <div><label class="muted" style="font-size:0.7rem">Sets</label><input class="sets-input" data-idx="${idx}" type="number" min="1" max="10" value="${ex.sets}"></div>
-        <div><label class="muted" style="font-size:0.7rem">Reps</label><input class="reps-input" data-idx="${idx}" type="text" value="${ex.targetReps}"></div>
-        <div><label class="muted" style="font-size:0.7rem">Weight</label><input class="weight-input" data-idx="${idx}" type="number" step="2.5" value="${ex.targetWeightLb}"></div>
+      <div class="muted" style="font-size:0.8rem">${ex.sets} sets · ${ex.targetWeightLb} lb × ${ex.targetReps}</div>
+      <div class="details">
+        <div class="pre-images">${imgHtml || '<span class="muted">No form images yet</span>'}</div>
+        <p class="muted" style="margin:6px 0 0;font-size:0.8rem">Tap header to expand/collapse. Images show start and end positions.</p>
+        <div class="ex-fields">
+          <div><label class="muted" style="font-size:0.65rem">Sets</label><input class="sets-input" data-idx="${idx}" type="number" min="1" max="10" value="${ex.sets}"></div>
+          <div><label class="muted" style="font-size:0.65rem">Reps</label><input class="reps-input" data-idx="${idx}" type="text" value="${ex.targetReps}"></div>
+          <div><label class="muted" style="font-size:0.65rem">Weight</label><input class="weight-input" data-idx="${idx}" type="number" step="2.5" value="${ex.targetWeightLb}"></div>
+        </div>
       </div>
-    </div>`).join('');
+    </div>`;
+  }).join('');
+  document.querySelectorAll('.exercise-item').forEach(item => {
+    item.querySelector('.ex-header').onclick = (e) => {
+      if (e.target.closest('button')) return;
+      const was = item.classList.contains('expanded');
+      document.querySelectorAll('.exercise-item').forEach(el => el.classList.remove('expanded'));
+      if (!was) item.classList.add('expanded');
+    };
+  });
   document.querySelectorAll('.sets-input').forEach(i => i.onchange = () => plan.exercises[+i.dataset.idx].sets = +i.value);
   document.querySelectorAll('.reps-input').forEach(i => i.onchange = () => plan.exercises[+i.dataset.idx].targetReps = i.value);
   document.querySelectorAll('.weight-input').forEach(i => i.onchange = () => plan.exercises[+i.dataset.idx].targetWeightLb = +i.value);
-  document.querySelectorAll('.move-up').forEach(b => b.onclick = () => move(+b.dataset.idx, -1));
-  document.querySelectorAll('.move-down').forEach(b => b.onclick = () => move(+b.dataset.idx, 1));
-  document.querySelectorAll('.delete-ex').forEach(b => b.onclick = () => { plan.exercises.splice(+b.dataset.idx, 1); renderPlan(); });
+  document.querySelectorAll('.move-up').forEach(b => b.onclick = (e) => { e.stopPropagation(); move(+b.dataset.idx, -1); });
+  document.querySelectorAll('.move-down').forEach(b => b.onclick = (e) => { e.stopPropagation(); move(+b.dataset.idx, 1); });
+  document.querySelectorAll('.delete-ex').forEach(b => b.onclick = (e) => { e.stopPropagation(); plan.exercises.splice(+b.dataset.idx, 1); renderPlan(); });
 }
 function move(idx, dir) {
   const n = idx + dir;
@@ -267,6 +295,11 @@ function startPhase(mode) {
     $('bottomTimer').textContent = formatTime(elapsed);
   }, 200);
 }
+function updateIllustration(name) {
+  const area = $('liveIllustration');
+  const imgs = exerciseImages[name] || [];
+  area.innerHTML = imgs.map(src => `<img src="${src}" alt="">`).join('') || '<span class="muted">Form</span>';
+}
 function showExercise() {
   const ex = plan.exercises[state.currentExIdx];
   if (!ex) { finishWorkout(); return; }
@@ -274,6 +307,7 @@ function showExercise() {
   $('setInfo').textContent = `Set ${state.currentSet} of ${ex.sets} · ${ex.targetWeightLb} lb × ${ex.targetReps}`;
   $('actualWeight').value = ex.targetWeightLb;
   $('actualReps').value = parseInt(ex.targetReps) || 10;
+  updateIllustration(ex.name);
   stopPhaseTimer();
   state.phase = 'idle';
   $('bottomLabel').textContent = 'Ready';
@@ -296,6 +330,7 @@ function advanceAfterSet() {
   $('setInfo').textContent = `Set ${state.currentSet} of ${next.sets} · ${next.targetWeightLb} lb × ${next.targetReps}`;
   $('actualWeight').value = next.targetWeightLb;
   $('actualReps').value = parseInt(next.targetReps) || 10;
+  updateIllustration(next.name);
 }
 $('phaseBtn').onclick = () => {
   if (state.phase === 'idle' || state.phase === 'rest') {
