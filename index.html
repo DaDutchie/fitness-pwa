@@ -15,92 +15,114 @@
     --bg: #0f1115;
     --card: #1a1d24;
     --accent: #3b82f6;
-    --accent-dim: #1e40af;
     --text: #e5e7eb;
     --muted: #9ca3af;
     --success: #10b981;
     --danger: #ef4444;
   }
   * { box-sizing: border-box; }
-  body {
+  html, body {
     margin: 0;
+    height: 100%;
+    overflow: hidden;
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     background: var(--bg);
     color: var(--text);
-    min-height: 100dvh;
-    padding: calc(env(safe-area-inset-top) + 12px) 16px env(safe-area-inset-bottom);
   }
-  .timer {
-    font-size: 2.8rem;
-    font-weight: 700;
-    text-align: center;
-    padding: 12px 0;
-    letter-spacing: -1px;
+  body {
+    padding: env(safe-area-inset-top) 12px env(safe-area-inset-bottom);
+    display: flex;
+    flex-direction: column;
+    height: 100dvh;
   }
-  .card {
-    background: var(--card);
-    border-radius: 16px;
-    padding: 20px;
-    margin-bottom: 16px;
+  #preWorkout, #liveWorkout, #summary {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
   }
-  h1 { font-size: 1.4rem; margin: 0 0 8px; }
-  .muted { color: var(--muted); font-size: 0.9rem; }
-  .row { display: flex; gap: 12px; margin: 12px 0; }
-  .row > * { flex: 1; }
-  label { display: block; font-size: 0.8rem; color: var(--muted); margin-bottom: 4px; }
-  input, button, select {
-    width: 100%;
-    padding: 12px;
-    border-radius: 12px;
-    border: none;
-    font-size: 1rem;
-    background: #2a2f3a;
-    color: var(--text);
-  }
+  .hidden { display: none !important; }
+  h1 { font-size: 1.25rem; margin: 0 0 6px; }
+  .muted { color: var(--muted); font-size: 0.85rem; }
   button {
-    background: var(--accent);
-    color: white;
+    border: none;
+    border-radius: 12px;
+    padding: 12px 16px;
+    font-size: 1rem;
     font-weight: 600;
     cursor: pointer;
-    padding: 14px;
+    background: var(--accent);
+    color: white;
   }
   button.secondary { background: #374151; }
   button.success { background: var(--success); }
   button.danger { background: var(--danger); }
-  button.small { padding: 8px 10px; font-size: 0.85rem; width: auto; }
-  .rest-timer {
-    font-size: 2.2rem;
+  button.small { padding: 8px 12px; font-size: 0.85rem; }
+  input, select {
+    width: 100%;
+    padding: 10px;
+    border-radius: 10px;
+    border: none;
+    background: #2a2f3a;
+    color: var(--text);
+    font-size: 1rem;
     text-align: center;
-    color: var(--success);
-    margin: 8px 0;
   }
-  .hidden { display: none; }
-  .exercise-item {
-    border-bottom: 1px solid #374151;
-    padding: 12px 0;
+  #planList { flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+  .exercise-item { border-bottom: 1px solid #2a2f3a; padding: 10px 0; }
+  .ex-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+  .ex-controls { display: flex; gap: 4px; }
+  .ex-fields { display: grid; grid-template-columns: 1fr 1.2fr 1fr; gap: 6px; }
+  .add-ex { margin: 8px 0; }
+  #liveWorkout { gap: 8px; }
+  .live-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-shrink: 0;
   }
-  .ex-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
-  .ex-controls { display: flex; gap: 6px; }
-  .ex-fields { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
-  .next-set { background: #111827; padding: 12px; border-radius: 12px; margin-top: 12px; }
-  .picker-overlay {
-    position: fixed;
-    inset: 0;
-    background: rgba(0,0,0,0.5);
-    z-index: 1000;
-  }
-  .picker {
-    position: absolute;
-    background: #1a1d24;
+  .timer { font-size: 1.8rem; font-weight: 700; letter-spacing: -0.5px; }
+  .live-main {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    background: var(--card);
     border-radius: 16px;
     padding: 12px;
-    width: 220px;
-    box-shadow: 0 10px 40px rgba(0,0,0,0.5);
+    min-height: 0;
   }
-  .picker-list { max-height: 200px; overflow-y: auto; text-align: center; }
-  .picker-item { padding: 10px; cursor: pointer; }
+  .illustration-area {
+    flex: 1;
+    min-height: 120px;
+    max-height: 180px;
+    background: #111827;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 8px 0;
+    overflow: hidden;
+  }
+  .set-row { display: flex; gap: 8px; margin: 6px 0; }
+  .set-row > div { flex: 1; }
+  .btn-row { display: flex; gap: 8px; margin-top: 8px; }
+  .btn-row button { flex: 1; }
+  #restCard {
+    flex-shrink: 0;
+    background: var(--card);
+    border-radius: 16px;
+    padding: 12px;
+    text-align: center;
+  }
+  .rest-timer { font-size: 2rem; font-weight: 700; color: var(--success); margin: 4px 0; }
+  .next-set { background: #111827; padding: 8px; border-radius: 10px; margin: 8px 0; font-size: 0.9rem; }
+  #summary { justify-content: center; }
+  pre { background: #111; padding: 12px; border-radius: 8px; overflow: auto; font-size: 0.75rem; max-height: 200px; }
+  .picker-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.55); z-index: 1000; }
+  .picker { position: absolute; background: #1a1d24; border-radius: 16px; padding: 12px; width: 200px; box-shadow: 0 10px 40px rgba(0,0,0,0.5); }
+  .picker-list { max-height: 180px; overflow-y: auto; text-align: center; }
+  .picker-item { padding: 10px; }
   .picker-item.selected { background: #3b82f6; border-radius: 8px; }
-  .add-ex { margin: 16px 0; }
 </style>
 </head>
 <body>
@@ -118,39 +140,44 @@
       <option>Pull-ups</option>
       <option>Dumbbell Curl</option>
     </select>
-    <button id="addExerciseBtn" class="secondary" style="margin-top:8px">Add</button>
+    <button id="addExerciseBtn" class="secondary" style="margin-top:6px; width:100%">Add</button>
   </div>
-  <button id="startBtn">Start Workout</button>
+  <button id="startBtn" style="margin-top:8px">Start Workout</button>
 </div>
 
 <div id="liveWorkout" class="hidden">
-  <div class="timer" id="mainTimer">0:00</div>
-  <div class="card">
+  <div class="live-header">
+    <div class="timer" id="mainTimer">0:00</div>
+    <button id="endWorkoutBtn" class="small danger">End Workout</button>
+  </div>
+  <div class="live-main">
     <h1 id="exerciseName">Exercise</h1>
     <div id="setInfo" class="muted">Set 1 of 3</div>
-    <div class="row">
+    <div class="illustration-area" id="liveIllustration"><span class="muted">Form</span></div>
+    <div class="set-row">
       <div>
-        <label>Weight (lb)</label>
+        <label class="muted" style="font-size:0.75rem">Weight</label>
         <input id="actualWeight" type="text" inputmode="decimal" readonly>
       </div>
       <div>
-        <label>Reps</label>
+        <label class="muted" style="font-size:0.75rem">Reps</label>
         <input id="actualReps" type="text" inputmode="numeric" readonly>
       </div>
     </div>
-    <button id="completeSetBtn" class="success">Complete Set</button>
-    <div class="row" style="margin-top:8px">
-      <button id="skipBtn" class="secondary">Skip Set</button>
-      <button id="addSetBtn" class="secondary">Add Set</button>
+    <div class="btn-row">
+      <button id="completeSetBtn" class="success">Complete Set</button>
+    </div>
+    <div class="btn-row">
+      <button id="skipBtn" class="secondary">Skip</button>
+      <button id="addSetBtn" class="secondary">+ Set</button>
     </div>
   </div>
-
-  <div id="restCard" class="card hidden">
-    <div class="muted" style="text-align:center">Rest</div>
+  <div id="restCard" class="hidden">
+    <div class="muted">Rest</div>
     <div class="rest-timer" id="restTimer">0:00</div>
-    <div class="muted" style="text-align:center" id="restTarget">Target 2:30</div>
+    <div class="muted" id="restTarget">Target 2:30</div>
     <div class="next-set" id="nextSetPreview"></div>
-    <button id="startNextBtn" style="margin-top:12px">Start Next Set</button>
+    <button id="startNextBtn">Start Next Set</button>
   </div>
 </div>
 
@@ -161,33 +188,22 @@
 </div>
 
 <script>
-let pickerTarget = null;
-let pickerValues = [];
-
+let pickerTarget = null, pickerValues = [];
 function openPicker(inputId, min, max, step = 1) {
-  pickerTarget = inputId;
   const inputEl = document.getElementById(inputId);
   const current = parseFloat(inputEl.value) || min;
   pickerValues = [];
   for (let v = min; v <= max; v += step) pickerValues.push(v);
-  
   const overlay = document.createElement('div');
   overlay.className = 'picker-overlay';
   const rect = inputEl.getBoundingClientRect();
   const picker = document.createElement('div');
   picker.className = 'picker';
-  picker.style.left = Math.max(8, rect.left + rect.width/2 - 110) + 'px';
-  picker.style.top = Math.max(8, rect.top - 10) + 'px';
-  picker.innerHTML = `
-    <div style="display:flex;justify-content:space-between;margin-bottom:8px">
-      <button id="pickerCancel" class="secondary" style="width:auto;padding:6px 12px;font-size:0.9rem">Cancel</button>
-      <button id="pickerDone" style="width:auto;padding:6px 12px;font-size:0.9rem">Done</button>
-    </div>
-    <div class="picker-list" id="pickerList"></div>
-  `;
+  picker.style.left = Math.max(8, rect.left + rect.width/2 - 100) + 'px';
+  picker.style.top = Math.max(8, rect.top - 8) + 'px';
+  picker.innerHTML = `<div style="display:flex;justify-content:space-between;margin-bottom:8px"><button id="pickerCancel" class="secondary small">Cancel</button><button id="pickerDone" class="small">Done</button></div><div class="picker-list" id="pickerList"></div>`;
   overlay.appendChild(picker);
   document.body.appendChild(overlay);
-  
   const list = document.getElementById('pickerList');
   pickerValues.forEach(v => {
     const div = document.createElement('div');
@@ -196,52 +212,36 @@ function openPicker(inputId, min, max, step = 1) {
     div.dataset.value = v;
     list.appendChild(div);
   });
-  setTimeout(() => {
-    const selected = list.querySelector('.selected');
-    if (selected) selected.scrollIntoView({ block: 'center' });
-  }, 50);
-  
+  setTimeout(() => list.querySelector('.selected')?.scrollIntoView({ block: 'center' }), 40);
   document.getElementById('pickerCancel').onclick = () => overlay.remove();
   document.getElementById('pickerDone').onclick = () => {
     const sel = list.querySelector('.selected') || list.querySelector('.picker-item');
     if (sel) inputEl.value = sel.dataset.value;
     overlay.remove();
   };
-  list.onclick = (e) => {
+  list.onclick = e => {
     const item = e.target.closest('.picker-item');
     if (!item) return;
     list.querySelectorAll('.picker-item').forEach(el => el.classList.remove('selected'));
     item.classList.add('selected');
   };
-  overlay.onclick = (e) => { if (e.target === overlay) overlay.remove(); };
+  overlay.onclick = e => { if (e.target === overlay) overlay.remove(); };
 }
-
 document.getElementById('actualWeight').onclick = () => openPicker('actualWeight', 5, 200, 2.5);
 document.getElementById('actualReps').onclick = () => openPicker('actualReps', 1, 30, 1);
 
 const plan = {
   exercises: [
-    { name: "Dumbbell Goblet Squat", muscleGroups: ["quads","glutes"], sets: 3, targetReps: "10-12", targetWeightLb: 55, restSeconds: 150 },
-    { name: "Dumbbell Romanian Deadlift", muscleGroups: ["hamstrings","glutes"], sets: 3, targetReps: "10-12", targetWeightLb: 40, restSeconds: 120 }
+    { name: "Dumbbell Goblet Squat", sets: 3, targetReps: "10-12", targetWeightLb: 55, restSeconds: 150 },
+    { name: "Dumbbell Romanian Deadlift", sets: 3, targetReps: "10-12", targetWeightLb: 40, restSeconds: 120 }
   ]
 };
-
-let state = {
-  startedAt: null,
-  currentExIdx: 0,
-  currentSet: 1,
-  completedSets: [],
-  restStart: null,
-  restInterval: null,
-  mainInterval: null
-};
-
+let state = { startedAt: null, currentExIdx: 0, currentSet: 1, completedSets: [], restStart: null, restInterval: null, mainInterval: null };
 const $ = id => document.getElementById(id);
 
 function renderPlan() {
-  const list = $('planList');
-  list.innerHTML = plan.exercises.map((ex, idx) => `
-    <div class="exercise-item" data-idx="${idx}">
+  $('planList').innerHTML = plan.exercises.map((ex, idx) => `
+    <div class="exercise-item">
       <div class="ex-header">
         <strong>${ex.name}</strong>
         <div class="ex-controls">
@@ -251,185 +251,102 @@ function renderPlan() {
         </div>
       </div>
       <div class="ex-fields">
-        <div>
-          <label>Sets</label>
-          <input class="sets-input" data-idx="${idx}" type="number" min="1" max="10" value="${ex.sets}">
-        </div>
-        <div>
-          <label>Reps</label>
-          <input class="reps-input" data-idx="${idx}" type="text" value="${ex.targetReps}">
-        </div>
-        <div>
-          <label>Weight (lb)</label>
-          <input class="weight-input" data-idx="${idx}" type="number" step="2.5" value="${ex.targetWeightLb}">
-        </div>
+        <div><label class="muted" style="font-size:0.7rem">Sets</label><input class="sets-input" data-idx="${idx}" type="number" min="1" max="10" value="${ex.sets}"></div>
+        <div><label class="muted" style="font-size:0.7rem">Reps</label><input class="reps-input" data-idx="${idx}" type="text" value="${ex.targetReps}"></div>
+        <div><label class="muted" style="font-size:0.7rem">Weight</label><input class="weight-input" data-idx="${idx}" type="number" step="2.5" value="${ex.targetWeightLb}"></div>
       </div>
-    </div>
-  `).join('');
-
-  list.querySelectorAll('.sets-input').forEach(inp => {
-    inp.onchange = () => { plan.exercises[+inp.dataset.idx].sets = +inp.value; };
-  });
-  list.querySelectorAll('.reps-input').forEach(inp => {
-    inp.onchange = () => { plan.exercises[+inp.dataset.idx].targetReps = inp.value; };
-  });
-  list.querySelectorAll('.weight-input').forEach(inp => {
-    inp.onchange = () => { plan.exercises[+inp.dataset.idx].targetWeightLb = +inp.value; };
-  });
-  list.querySelectorAll('.move-up').forEach(btn => {
-    btn.onclick = () => moveExercise(+btn.dataset.idx, -1);
-  });
-  list.querySelectorAll('.move-down').forEach(btn => {
-    btn.onclick = () => moveExercise(+btn.dataset.idx, 1);
-  });
-  list.querySelectorAll('.delete-ex').forEach(btn => {
-    btn.onclick = () => {
-      plan.exercises.splice(+btn.dataset.idx, 1);
-      renderPlan();
-    };
-  });
+    </div>`).join('');
+  document.querySelectorAll('.sets-input').forEach(i => i.onchange = () => plan.exercises[+i.dataset.idx].sets = +i.value);
+  document.querySelectorAll('.reps-input').forEach(i => i.onchange = () => plan.exercises[+i.dataset.idx].targetReps = i.value);
+  document.querySelectorAll('.weight-input').forEach(i => i.onchange = () => plan.exercises[+i.dataset.idx].targetWeightLb = +i.value);
+  document.querySelectorAll('.move-up').forEach(b => b.onclick = () => move(+b.dataset.idx, -1));
+  document.querySelectorAll('.move-down').forEach(b => b.onclick = () => move(+b.dataset.idx, 1));
+  document.querySelectorAll('.delete-ex').forEach(b => b.onclick = () => { plan.exercises.splice(+b.dataset.idx, 1); renderPlan(); });
 }
-
-function moveExercise(idx, dir) {
-  const newIdx = idx + dir;
-  if (newIdx < 0 || newIdx >= plan.exercises.length) return;
-  [plan.exercises[idx], plan.exercises[newIdx]] = [plan.exercises[newIdx], plan.exercises[idx]];
+function move(idx, dir) {
+  const n = idx + dir;
+  if (n < 0 || n >= plan.exercises.length) return;
+  [plan.exercises[idx], plan.exercises[n]] = [plan.exercises[n], plan.exercises[idx]];
   renderPlan();
 }
-
 $('addExerciseBtn').onclick = () => {
-  const sel = $('newExerciseSelect');
-  const name = sel.value;
+  const name = $('newExerciseSelect').value;
   if (!name) return;
-  plan.exercises.push({
-    name,
-    muscleGroups: [],
-    sets: 3,
-    targetReps: "8-12",
-    targetWeightLb: 20,
-    restSeconds: 120
-  });
-  sel.value = "";
+  plan.exercises.push({ name, sets: 3, targetReps: "8-12", targetWeightLb: 20, restSeconds: 120 });
+  $('newExerciseSelect').value = "";
   renderPlan();
 };
-
-function formatTime(sec) {
-  const m = Math.floor(sec / 60);
-  const s = sec % 60;
-  return `${m}:${s.toString().padStart(2,'0')}`;
-}
-
+function formatTime(sec) { return `${Math.floor(sec/60)}:${(sec%60).toString().padStart(2,'0')}`; }
 function startMainTimer() {
   state.startedAt = Date.now();
-  state.mainInterval = setInterval(() => {
-    const elapsed = Math.floor((Date.now() - state.startedAt) / 1000);
-    $('mainTimer').textContent = formatTime(elapsed);
-  }, 1000);
+  state.mainInterval = setInterval(() => $('mainTimer').textContent = formatTime(Math.floor((Date.now()-state.startedAt)/1000)), 1000);
 }
-
 function showExercise() {
   const ex = plan.exercises[state.currentExIdx];
   if (!ex) { finishWorkout(); return; }
   $('exerciseName').textContent = ex.name;
-  $('setInfo').textContent = `Set ${state.currentSet} of ${ex.sets} · Target ${ex.targetWeightLb} lb × ${ex.targetReps}`;
+  $('setInfo').textContent = `Set ${state.currentSet} of ${ex.sets} · ${ex.targetWeightLb} lb × ${ex.targetReps}`;
   $('actualWeight').value = ex.targetWeightLb;
   $('actualReps').value = parseInt(ex.targetReps) || 10;
   $('restCard').classList.add('hidden');
 }
-
 function startRest() {
   const ex = plan.exercises[state.currentExIdx];
   state.restStart = Date.now();
   $('restCard').classList.remove('hidden');
   $('restTarget').textContent = `Target ${formatTime(ex.restSeconds)}`;
-  const nextSet = state.currentSet + 1;
-  if (nextSet <= ex.sets) {
-    $('nextSetPreview').innerHTML = `<strong>Next:</strong> ${ex.name} Set ${nextSet}`;
-  } else if (state.currentExIdx + 1 < plan.exercises.length) {
-    const n = plan.exercises[state.currentExIdx + 1];
-    $('nextSetPreview').innerHTML = `<strong>Next exercise:</strong> ${n.name}`;
-  } else {
-    $('nextSetPreview').innerHTML = `<strong>Last set!</strong>`;
-  }
-  state.restInterval = setInterval(() => {
-    const elapsed = Math.floor((Date.now() - state.restStart) / 1000);
-    $('restTimer').textContent = formatTime(elapsed);
-  }, 200);
+  const next = state.currentSet + 1;
+  $('nextSetPreview').innerHTML = next <= ex.sets ? `<strong>Next:</strong> Set ${next}` : (state.currentExIdx + 1 < plan.exercises.length ? `<strong>Next:</strong> ${plan.exercises[state.currentExIdx+1].name}` : '<strong>Last set</strong>');
+  state.restInterval = setInterval(() => $('restTimer').textContent = formatTime(Math.floor((Date.now()-state.restStart)/1000)), 200);
 }
-
 $('startBtn').onclick = () => {
-  if (plan.exercises.length === 0) return alert('Add at least one exercise');
+  if (!plan.exercises.length) return alert('Add at least one exercise');
   $('preWorkout').classList.add('hidden');
   $('liveWorkout').classList.remove('hidden');
   startMainTimer();
   showExercise();
 };
-
 $('completeSetBtn').onclick = () => {
   const ex = plan.exercises[state.currentExIdx];
-  state.completedSets.push({
-    exercise: ex.name,
-    set: state.currentSet,
-    weight: +$('actualWeight').value,
-    reps: +$('actualReps').value,
-    skipped: false
-  });
+  state.completedSets.push({ exercise: ex.name, set: state.currentSet, weight: +$('actualWeight').value, reps: +$('actualReps').value, skipped: false });
   startRest();
 };
-
 $('startNextBtn').onclick = () => {
   clearInterval(state.restInterval);
-  const restSec = Math.floor((Date.now() - state.restStart) / 1000);
-  if (state.completedSets.length > 0) {
-    state.completedSets[state.completedSets.length - 1].restSecondsAfter = restSec;
-  }
+  const restSec = Math.floor((Date.now() - state.restStart)/1000);
+  if (state.completedSets.length) state.completedSets.at(-1).restSecondsAfter = restSec;
   const ex = plan.exercises[state.currentExIdx];
-  if (state.currentSet < ex.sets) {
-    state.currentSet++;
-  } else {
-    state.currentExIdx++;
-    state.currentSet = 1;
-  }
-  showExercise();
-};
-
-$('skipBtn').onclick = () => {
-  const ex = plan.exercises[state.currentExIdx];
-  state.completedSets.push({ exercise: ex.name, set: state.currentSet, skipped: true });
   if (state.currentSet < ex.sets) state.currentSet++;
   else { state.currentExIdx++; state.currentSet = 1; }
   showExercise();
 };
-
-$('addSetBtn').onclick = () => {
+$('skipBtn').onclick = () => {
+  state.completedSets.push({ exercise: plan.exercises[state.currentExIdx].name, set: state.currentSet, skipped: true });
   const ex = plan.exercises[state.currentExIdx];
-  ex.sets++;
-  if (!$('restCard').classList.contains('hidden')) {
-    const nextSet = state.currentSet + 1;
-    if (nextSet <= ex.sets) {
-      $('nextSetPreview').innerHTML = `<strong>Next:</strong> ${ex.name} Set ${nextSet}`;
-    }
-    $('setInfo').textContent = `Set ${state.currentSet} of ${ex.sets} · Target ${ex.targetWeightLb} lb × ${ex.targetReps}`;
-  } else {
-    showExercise();
-  }
+  if (state.currentSet < ex.sets) state.currentSet++;
+  else { state.currentExIdx++; state.currentSet = 1; }
+  showExercise();
 };
-
+$('addSetBtn').onclick = () => {
+  plan.exercises[state.currentExIdx].sets++;
+  if (!$('restCard').classList.contains('hidden')) {
+    const n = state.currentSet + 1;
+    if (n <= plan.exercises[state.currentExIdx].sets) $('nextSetPreview').innerHTML = `<strong>Next:</strong> Set ${n}`;
+    $('setInfo').textContent = `Set ${state.currentSet} of ${plan.exercises[state.currentExIdx].sets}`;
+  } else showExercise();
+};
+$('endWorkoutBtn').onclick = () => {
+  if (confirm('End workout early?')) finishWorkout();
+};
 function finishWorkout() {
   clearInterval(state.mainInterval);
   clearInterval(state.restInterval);
   $('liveWorkout').classList.add('hidden');
   $('summary').classList.remove('hidden');
-  const totalSec = Math.floor((Date.now() - state.startedAt) / 1000);
-  $('summaryContent').innerHTML = `
-    <p>Total time: <strong>${formatTime(totalSec)}</strong></p>
-    <p>Sets completed: <strong>${state.completedSets.filter(s => !s.skipped).length}</strong></p>
-    <pre style="background:#111;padding:12px;border-radius:8px;overflow:auto;font-size:0.8rem">${JSON.stringify({date: new Date().toISOString().slice(0,10), totalDurationSeconds: totalSec, sets: state.completedSets}, null, 2)}</pre>
-  `;
+  const total = Math.floor((Date.now() - state.startedAt)/1000);
+  $('summaryContent').innerHTML = `<p>Total time: <strong>${formatTime(total)}</strong></p><p>Sets: <strong>${state.completedSets.filter(s=>!s.skipped).length}</strong></p><pre>${JSON.stringify({date:new Date().toISOString().slice(0,10), totalDurationSeconds:total, sets:state.completedSets}, null, 2)}</pre>`;
 }
-
 $('doneBtn').onclick = () => location.reload();
-
 renderPlan();
 </script>
 </body>
